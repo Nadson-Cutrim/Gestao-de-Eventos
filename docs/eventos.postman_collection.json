@@ -206,4 +206,80 @@
           "raw": "{\n  \"preco_ingresso\": \"150.00\"\n}"
         }
       }
+    },
+     {
+      "name": "Vender ingresso",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/eventos/1/vender_ingresso/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "eventos",
+            "1",
+            "vender_ingresso"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantidade\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Resumo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/eventos/resumo/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "eventos",
+            "resumo"
+          ]
+        }
+      }
+    },
+    {
+      "name": "DELETE",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/eventos/1/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "eventos",
+            "1"
+          ]
+        }
+      }
     }
+  ]
+}
