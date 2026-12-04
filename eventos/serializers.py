@@ -33,3 +33,11 @@ class EventoSerializer(serializers.ModelSerializer):
             if valor < 0:
                 raise serializers.ValidationError('O preço do ingresso não pode ser negativo.')
             return valor
+     
+ def validate(self, dados):
+            capacidade = dados.get('capacidade', getattr(self.instance, 'capacidade', None))
+            if self.instance and capacidade is not None and capacidade < self.instance.ingressos_vendidos:
+                raise serializers.ValidationError(
+                    {'capacidade': 'A capacidade não pode ser menor que os ingressos já vendidos.'}
+                )
+            return dados
