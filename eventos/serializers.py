@@ -17,3 +17,14 @@ class EventoSerializer(serializers.ModelSerializer):
 
     def get_ingressos_disponiveis(self, obj):
         return max(obj.capacidade - obj.ingressos_vendidos, 0)
+
+ def validate_capacidade(self, valor):
+        if valor <= 0:
+            raise serializers.ValidationError('A capacidade deve ser maior que 0.')
+        return valor
+
+    def validate_data_evento(self, valor):
+        # Só exige data futura na criação (não bloqueia edição de eventos antigos).
+        if self.instance is None and valor <= timezone.now():
+            raise serializers.ValidationError('A data do evento deve estar no futuro.')
+        return valor
