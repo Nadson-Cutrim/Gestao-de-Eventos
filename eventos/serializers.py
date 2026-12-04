@@ -28,3 +28,8 @@ class EventoSerializer(serializers.ModelSerializer):
         if self.instance is None and valor <= timezone.now():
             raise serializers.ValidationError('A data do evento deve estar no futuro.')
         return valor
+
+ def validate_preco_ingresso(self, valor):
+            if valor < 0:
+                raise serializers.ValidationError('O preço do ingresso não pode ser negativo.')
+            return valor
