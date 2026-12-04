@@ -18,7 +18,7 @@ class EventoSerializer(serializers.ModelSerializer):
     def get_ingressos_disponiveis(self, obj):
         return max(obj.capacidade - obj.ingressos_vendidos, 0)
 
- def validate_capacidade(self, valor):
+    def validate_capacidade(self, valor):
         if valor <= 0:
             raise serializers.ValidationError('A capacidade deve ser maior que 0.')
         return valor
@@ -29,12 +29,12 @@ class EventoSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('A data do evento deve estar no futuro.')
         return valor
 
- def validate_preco_ingresso(self, valor):
+    def validate_preco_ingresso(self, valor):
             if valor < 0:
                 raise serializers.ValidationError('O preço do ingresso não pode ser negativo.')
             return valor
      
- def validate(self, dados):
+    def validate(self, dados):
             capacidade = dados.get('capacidade', getattr(self.instance, 'capacidade', None))
             if self.instance and capacidade is not None and capacidade < self.instance.ingressos_vendidos:
                 raise serializers.ValidationError(
