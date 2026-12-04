@@ -1,0 +1,83 @@
+{
+  "info": {
+    "name": "Gestão de Eventos - Grupo 17",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Listar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/eventos/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "eventos"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Listar filtrando (status+local)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/eventos/?status=aberto&local=fortaleza",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "eventos",
+            "?status=aberto&local=fortaleza"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Criar",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/eventos/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "eventos"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Festival de Jazz\",\n  \"local\": \"Praia de Iracema\",\n  \"data_evento\": \"2027-03-20T20:00:00-03:00\",\n  \"capacidade\": 2,\n  \"preco_ingresso\": \"120.00\",\n  \"status\": \"aberto\"\n}"
+        }
+      }
+    }
