@@ -160,3 +160,51 @@ Como usamos `PROTECT` em todos, **tentar apagar um registro em uso devolve `409 
 Na Entrega 1, `Evento.local` era texto. As migrations `0002` a `0004` convertem **sem perder dados**: cada texto de local
 vira um registro de `Local` (cidade `Não informada`, capacidade máxima igual à maior capacidade dos eventos daquele local)
 e os eventos passam a apontar para ele. A migration é reversível. Funciona também em um MySQL vazio.
+
+## Endpoints
+| Verbo | Rota | Descrição | Sucesso | Erros |
+|---|---|---|---|---|
+| GET | `/api/locais/` | Lista locais (`?cidade=`, `?search=`) | 200 | — |
+| POST | `/api/locais/` | Cria local | 201 | 400 |
+| GET | `/api/locais/{id}/` | Detalha local | 200 | 404 |
+| PUT / PATCH | `/api/locais/{id}/` | Substitui / altera local | 200 | 400, 404 |
+| DELETE | `/api/locais/{id}/` | Remove local | 204 | 404, **409** (tem eventos) |
+| GET | `/api/participantes/` | Lista participantes (`?search=` por nome, e-mail, CPF) | 200 | — |
+| POST | `/api/participantes/` | Cria participante | 201 | 400 |
+| GET | `/api/participantes/{id}/` | Detalha participante | 200 | 404 |
+| PUT / PATCH | `/api/participantes/{id}/` | Substitui / altera | 200 | 400, 404 |
+| DELETE | `/api/participantes/{id}/` | Remove participante | 204 | 404, **409** (tem ingressos) |
+| GET | `/api/eventos/` | Lista eventos (filtros abaixo) | 200 | — |
+| POST | `/api/eventos/` | Cria evento (`local` = id do Local) | 201 | 400 |
+| GET | `/api/eventos/{id}/` | Detalha evento | 200 | 404 |
+| PUT / PATCH | `/api/eventos/{id}/` | Substitui / altera evento | 200 | 400, 404 |
+| DELETE | `/api/eventos/{id}/` | Remove evento | 204 | 404, **409** (tem ingressos) |
+| POST | `/api/eventos/{id}/vender_ingresso/` | **Ação extra:** vende e registra ingresso(s) | 201 | 400, 404, **409** |
+| GET | `/api/eventos/resumo/` | Resumo e agregações (APIView) | 200 | — |
+| GET | `/api/ingressos/` | Lista ingressos (filtros abaixo) | 200 | — |
+| POST | `/api/ingressos/` | Registra uma venda (mesma regra da ação) | 201 | 400, **409** |
+| GET | `/api/ingressos/{id}/` | Detalha ingresso | 200 | 404 |
+| PUT / PATCH | `/api/ingressos/{id}/` | Altera (ex.: `usado`). Evento e participante não mudam | 200 | 400, 404 |
+| DELETE | `/api/ingressos/{id}/` | Cancela e devolve a vaga ao evento | 204 | 404, **409** (já usado) |
+
+Verbo não permitido em qualquer rota: **405**. Sempre use a barra final nas URLs.
+
+**Filtros (query string):**
+- Eventos: `?status=aberto` · `?local=1` (**filtra pelo relacionamento**, id do Local) · `?local=castelao` (por nome, como na Entrega 1) · `?cidade=fortaleza` · `?search=` · `?ordering=data_evento` ou `-preco_ingresso`
+- Ingressos: `?evento=1` · `?participante=2` · `?tipo=vip` · `?usado=true|false` · `?search=` (código, participante, evento)
+- Todas as listagens são paginadas (`?page=2`).
+
+
+## Regras de negócio
+**Validações (serializers, mensagens em português):**
+- Evento: capacidade maior que 0 · data no futuro **só ao criar** · preço não negativo · capacidade não pode ficar menor que os ingressos já vendidos · **a capacidade do evento não pode passar da capacidade máxima do local**.
+- Evento: `local` inexistente devolve **400** com `"O local informado não existe."`.
+- Local: capacidade máxima maior que 0 · nome+cidade únicos · não dá para reduzir a capacidade abaixo da de um evento já cadastrado.
+- Participante: e-mail e CPF únicos · CPF com exatamente 11 dígitos numéricos (opcional).
+- Ingresso: `codigo`, `valor_pago` e `data_compra` são gerados pelo sistema (somente leitura) · evento e participante de um ingresso não podem ser trocados.
+
+**Ação `vender_ingresso`** — corpo: `{"participante": 1, "tipo": "vip", "quantidade": 2}` (`tipo` padrão `pista`, `quantidade` padrão 1):
+- Cria os registros de `Ingresso`, soma em `ingressos_vendidos` e devolve `201` com o evento e os ingressos criados.
+- Evento não `aberto` → **409** · evento lotado ou quantidade maior que as vagas → **409** (nada é vendido).
+- Participante ausente/inexistente, tipo inválido ou quantidade inválida → **400**.
+- Valor pago: `pista` e `vip` pagam o preço do evento; `meia` paga **50%**.
