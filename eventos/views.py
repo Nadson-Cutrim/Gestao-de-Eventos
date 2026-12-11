@@ -39,3 +39,10 @@ class LocalViewSet(ProtegidoMixin, viewsets.ModelViewSet):
         qs = super().get_queryset()
         cidade = self.request.query_params.get('cidade')
         return qs.filter(cidade__icontains=cidade) if cidade else qs
+
+class ParticipanteViewSet(ProtegidoMixin, viewsets.ModelViewSet):
+    queryset = Participante.objects.all()
+    serializer_class = ParticipanteSerializer
+    search_fields = ['nome', 'email', 'cpf']
+    ordering_fields = ['nome', 'email']
+    mensagem_protegido = 'Não é possível apagar este participante: ele possui ingressos.'
