@@ -27,3 +27,15 @@ class ProtegidoMixin:
                            f'({len(erro.protected_objects)} registro(s) dependente(s)).'},
                 status=status.HTTP_409_CONFLICT,
             )
+
+class LocalViewSet(ProtegidoMixin, viewsets.ModelViewSet):
+    queryset = Local.objects.all()
+    serializer_class = LocalSerializer
+    search_fields = ['nome', 'cidade', 'endereco']
+    ordering_fields = ['nome', 'cidade', 'capacidade_maxima']
+    mensagem_protegido = 'Não é possível apagar este local: existem eventos cadastrados nele.'
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        cidade = self.request.query_params.get('cidade')
+        return qs.filter(cidade__icontains=cidade) if cidade else qs
