@@ -208,3 +208,99 @@ Verbo não permitido em qualquer rota: **405**. Sempre use a barra final nas URL
 - Evento não `aberto` → **409** · evento lotado ou quantidade maior que as vagas → **409** (nada é vendido).
 - Participante ausente/inexistente, tipo inválido ou quantidade inválida → **400**.
 - Valor pago: `pista` e `vip` pagam o preço do evento; `meia` paga **50%**.
+
+## Exemplos (requisição → resposta)
+
+
+**POST `/api/locais/`** → `201`
+```json
+{ "nome": "Estádio Castelão", "endereco": "Av. Alberto Craveiro, 2901", "cidade": "Fortaleza", "capacidade_maxima": 60000 }
+```
+```json
+{ "id": 1, "nome": "Estádio Castelão", "endereco": "Av. Alberto Craveiro, 2901", "cidade": "Fortaleza", "capacidade_maxima": 60000 }
+```
+
+
+**POST `/api/participantes/`** → `201`
+```json
+{ "nome": "Maria Silva", "email": "maria@exemplo.com", "cpf": "12345678901", "telefone": "85999990000" }
+```
+```json
+{ "id": 1, "nome": "Maria Silva", "email": "maria@exemplo.com", "cpf": "12345678901", "telefone": "85999990000" }
+```
+
+
+**POST `/api/eventos/`** (recurso principal enviando a chave estrangeira) → `201`
+```json
+{
+  "nome": "Festival de Jazz",
+  "local": 1,
+  "data_evento": "2027-03-20T20:00:00-03:00",
+  "capacidade": 5,
+  "preco_ingresso": "120.00",
+  "status": "aberto"
+}
+```
+```json
+{
+  "id": 1, "nome": "Festival de Jazz", "local": 1, "local_nome": "Estádio Castelão",
+  "data_evento": "2027-03-20T20:00:00-03:00", "capacidade": 5,
+  "ingressos_vendidos": 0, "ingressos_disponiveis": 5,
+  "preco_ingresso": "120.00", "status": "aberto", "criado_em": "2026-12-08T20:10:21.136373-03:00"
+}
+```
+
+
+**POST `/api/eventos/1/vender_ingresso/`** → `201`
+```json
+{ "participante": 1, "tipo": "meia" }
+```
+```json
+{
+  "evento": { "id": 1, "nome": "Festival de Jazz", "local": 1, "ingressos_vendidos": 1, "ingressos_disponiveis": 4, "...": "..." },
+  "ingressos": [
+    {
+      "id": 1, "codigo": "ING-8A1B20B565FF", "tipo": "meia", "valor_pago": "60.00", "usado": false,
+      "data_compra": "2026-12-08T20:10:21.170870-03:00",
+      "evento": 1, "evento_nome": "Festival de Jazz", "participante": 1, "participante_nome": "Maria Silva"
+    }
+  ]
+}
+```
+**GET `/api/eventos/?local=1`** → `200` (eventos do local 1) · **GET `/api/ingressos/?evento=1&tipo=meia`** → `200`
+
+
+**POST `/api/eventos/` com local inexistente** → `400`
+```json
+{ "local": ["O local informado não existe."] }
+```
+
+**DELETE `/api/locais/1/` com eventos cadastrados** → `409`
+```json
+{ "detail": "Não é possível apagar este local: existem eventos cadastrados nele. (1 registro(s) dependente(s))." }
+```
+
+**Venda com o evento lotado** → `409`
+```json
+{ "detail": "Evento lotado: não há ingressos disponíveis." }
+```
+
+**GET `/api/eventos/resumo/`** → `200` (inclui agregações por relacionamento com `annotate`, `Count` e `Sum`)
+```json
+{
+  "total_eventos": 1, "por_status": { "planejado": 0, "aberto": 1, "encerrado": 0 },
+  "ingressos_vendidos": 5, "capacidade_total": 5, "receita_estimada": "600.00",
+  "total_locais": 1, "total_participantes": 1, "receita_registrada": "540.00",
+  "eventos_por_local": [ { "id": 1, "nome": "Estádio Castelão", "total": 1 } ],
+  "ingressos_por_tipo": [ { "tipo": "meia", "total": 1, "receita": "60.00" }, { "tipo": "pista", "total": 4, "receita": "480.00" } ]
+}
+```
+
+
+## Admin
+`Local`, `Participante`, `Evento` e `Ingresso` estão registrados com `list_display`, `list_filter` e `search_fields`.
+Evento e Participante mostram os ingressos em um **inline** (somente leitura). Ingressos não são criados nem apagados
+pelo admin, porque a venda e o cancelamento passam pela API, que mantém o contador do evento correto.
+No admin só o campo `usado` (check-in) pode ser alterado.
+
+
