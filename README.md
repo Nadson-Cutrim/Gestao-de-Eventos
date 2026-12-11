@@ -296,11 +296,43 @@ Verbo não permitido em qualquer rota: **405**. Sempre use a barra final nas URL
 }
 ```
 
-
 ## Admin
 `Local`, `Participante`, `Evento` e `Ingresso` estão registrados com `list_display`, `list_filter` e `search_fields`.
 Evento e Participante mostram os ingressos em um **inline** (somente leitura). Ingressos não são criados nem apagados
 pelo admin, porque a venda e o cancelamento passam pela API, que mantém o contador do evento correto.
 No admin só o campo `usado` (check-in) pode ser alterado.
 
+## Testes e coleção de requisições
+- `python manage.py test` roda **73 testes** (CRUD, validações, filtros, venda, relacionamentos, erros 400/404/405/409 e `PROTECT`).
+- `python manage.py makemigrations --check` não acusa mudanças pendentes.
+- Coleção do Postman: `docs/eventos.postman_collection.json` (**Import** no Postman). Rode a coleção inteira, em ordem: os ids são guardados em variáveis automaticamente e cada requisição confere o status esperado.
 
+
+## Backup e restauração (mysqldump)
+```bash
+# backup (gera backup.sql na pasta atual)
+docker exec mysql-desafio sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 --single-transaction desafio_db' > backup.sql
+
+# restauração (em um banco desafio_db já criado)
+docker exec -i mysql-desafio sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 desafio_db' < backup.sql
+```
+
+
+## Estrutura
+```
+docker-compose.yml     MySQL 8.0 (volume, healthcheck, utf8mb4)
+.env.example           modelo das variáveis (copie para .env; o .env não vai para o Git)
+docker/init/           script que dá ao usuário da aplicação acesso aos bancos de teste
+config/                configurações (settings lê o .env)
+eventos/
+  models.py            Local, Participante, Evento, Ingresso
+  migrations/          0001 (Entrega 1) · 0002–0004 (Entrega 2, com migração de dados)
+  serializers.py       validações
+  services.py          venda e cancelamento de ingressos (regra de negócio)
+  views.py             ViewSets, ação vender_ingresso, ResumoEventosView (APIView)
+  urls.py              DefaultRouter
+  admin.py             admin com inlines
+  fixtures/            dados_exemplo.json
+  tests.py             73 testes
+docs/                  coleção Postman, prints do DBeaver
+```
