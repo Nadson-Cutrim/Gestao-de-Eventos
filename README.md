@@ -1,19 +1,13 @@
 **Projeto Final BackEnd · Tema 17: Gestão de Eventos · Entrega 2 (banco de dados com MySQL e Docker)**
 **Grupo 17**
 
-
-
-
 - JEAM NUNES MOREIRA
 - NADSON RODRIGUES CUTRIM JUNIOR
 - RODRIGO CARDOSO RIBEIRO
 - GABRIEL FERNANDO CARNEIRO
 - THAÍS DOS SANTOS FERNANDES
 
-
 ## Problema
-
-
 Uma produtora organiza eventos e controla a venda de ingressos. Na Entrega 1 havia só o cadastro de eventos
 (com o local escrito como texto). Na Entrega 2 os **locais** e os **participantes** viram cadastros próprios e
 **cada ingresso vendido fica registrado** (quem comprou, para qual evento, de que tipo, por quanto e se já foi usado).
@@ -21,7 +15,6 @@ O banco deixa de ser o SQLite e passa a ser **MySQL 8.0 rodando em Docker**.
 
 
 ## Como rodar do zero
-
 
 **Pré-requisitos:** Git, Docker (com Docker Compose) e Python 3.12 ou mais novo.
 
@@ -75,3 +68,76 @@ python manage.py runserver
 
 A aplicação **não usa o usuário root** do MySQL: ela conecta com `MYSQL_USER` (permissões só no próprio banco).
 O root existe apenas dentro do container (healthcheck e criação inicial).
+
+
+
+## Conectar no DBeaver
+
+
+1. **Nova conexão → MySQL**. Host `127.0.0.1`, porta `3306` (ou a do `.env`), banco `desafio_db`, usuário e senha do `.env` (`DB_USER` / `DB_PASSWORD`).
+2. Se aparecer *"Public Key Retrieval is not allowed"*: aba **Driver properties** → `allowPublicKeyRetrieval = true`.
+3. Tabelas do projeto: `eventos_local`, `eventos_participante`, `eventos_evento`, `eventos_ingresso`.
+4. Diagrama: clique com o direito em `desafio_db` → **View Diagram**.
+
+
+![Tabelas no DBeaver](docs/dbeaver-tabelas.png)
+![Diagrama no DBeaver](docs/dbeaver-diagrama.png)
+
+
+## Diagrama ER
+```mermaid
+erDiagram
+    LOCAL ||--o{ EVENTO : "recebe"
+    EVENTO ||--o{ INGRESSO : "gera"
+    PARTICIPANTE ||--o{ INGRESSO : "compra"
+
+
+    LOCAL {
+        bigint id PK
+        varchar nome "120"
+        varchar endereco "200"
+        varchar cidade "80"
+        int capacidade_maxima
+    }
+    PARTICIPANTE {
+        bigint id PK
+        varchar nome "120"
+        varchar email UK
+        varchar cpf UK "11, opcional"
+        varchar telefone "15"
+    }
+    EVENTO {
+        bigint id PK
+        varchar nome "150"
+        bigint local_id FK
+        datetime data_evento
+        int capacidade
+        int ingressos_vendidos
+        decimal preco_ingresso "8,2"
+        varchar status "planejado, aberto, encerrado"
+        datetime criado_em
+    }
+    INGRESSO {
+        bigint id PK
+        varchar codigo UK "20"
+        varchar tipo "pista, vip, meia"
+        decimal valor_pago "8,2"
+        bool usado
+        datetime data_compra
+        bigint evento_id FK
+        bigint participante_id FK
+    }
+```
+
+Imagem do mesmo diagrama: `docs/diagrama-er.png`.
+
+## Entidades
+| Entidade (tabela) | Campos | Restrições de unicidade |
+|---|---|---|
+| **Local** (`eventos_local`) | `nome` Char(120) · `endereco` Char(200) · `cidade` Char(80) · `capacidade_maxima` PositiveInt | `UniqueConstraint(nome, cidade)`: o mesmo espaço não se repete na mesma cidade |
+| **Participante** (`eventos_participante`) | `nome` Char(120) · `email` Email · `cpf` Char(11) opcional · `telefone` Char(15) | `email` único · `cpf` único (vários participantes podem ficar sem CPF: o vazio é gravado como `NULL`) |
+| **Evento** (`eventos_evento`) | `nome` · `local` (FK) · `data_evento` · `capacidade` · `ingressos_vendidos` · `preco_ingresso` · `status` · `criado_em` | — |
+| **Ingresso** (`eventos_ingresso`) | `codigo` Char(20) · `tipo` choices(pista, vip, meia) · `valor_pago` Decimal(8,2) · `usado` Bool · `data_compra` (auto) · `evento` (FK) · `participante` (FK) | `codigo` único (gerado pelo sistema, ex.: `ING-8A1B20B565FF`) |
+
+
+Todos os models têm `__str__` e `Meta.ordering` (`Local` e `Participante` por nome, `Evento` por data, `Ingresso` do mais recente para o mais antigo).
