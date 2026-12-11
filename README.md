@@ -128,7 +128,6 @@ erDiagram
         bigint participante_id FK
     }
 ```
-
 Imagem do mesmo diagrama: `docs/diagrama-er.png`.
 
 ## Entidades
@@ -138,6 +137,26 @@ Imagem do mesmo diagrama: `docs/diagrama-er.png`.
 | **Participante** (`eventos_participante`) | `nome` Char(120) · `email` Email · `cpf` Char(11) opcional · `telefone` Char(15) | `email` único · `cpf` único (vários participantes podem ficar sem CPF: o vazio é gravado como `NULL`) |
 | **Evento** (`eventos_evento`) | `nome` · `local` (FK) · `data_evento` · `capacidade` · `ingressos_vendidos` · `preco_ingresso` · `status` · `criado_em` | — |
 | **Ingresso** (`eventos_ingresso`) | `codigo` Char(20) · `tipo` choices(pista, vip, meia) · `valor_pago` Decimal(8,2) · `usado` Bool · `data_compra` (auto) · `evento` (FK) · `participante` (FK) | `codigo` único (gerado pelo sistema, ex.: `ING-8A1B20B565FF`) |
-
-
 Todos os models têm `__str__` e `Meta.ordering` (`Local` e `Participante` por nome, `Evento` por data, `Ingresso` do mais recente para o mais antigo).
+
+## Relacionamentos e `on_delete`
+| Relacionamento | Tipo | `on_delete` | `related_name` | Por que essa escolha |
+|---|---|---|---|---|
+| `Evento.local` → `Local` | N:1 | **PROTECT** | `eventos` | Apagar um local levaria junto (ou deixaria órfãos) os eventos que acontecem nele. Melhor obrigar a mover ou apagar os eventos antes. |
+| `Ingresso.evento` → `Evento` | N:1 | **PROTECT** | `ingressos` | Ingresso vendido é histórico financeiro. Um evento com vendas não pode sumir e levar as vendas junto. |
+| `Ingresso.participante` → `Participante` | N:1 | **PROTECT** | `ingressos` | Mesma razão: não perder quem comprou o quê. |
+
+
+Como usamos `PROTECT` em todos, **tentar apagar um registro em uso devolve `409 Conflict` com mensagem clara** (e não um erro 500).
+`CASCADE` não faria sentido aqui, porque apagaria vendas já registradas sem aviso.
+
+
+`Evento.ingressos_vendidos` continua existindo como contador. Ele só muda dentro do serviço de venda/cancelamento
+(`eventos/services.py`), na mesma transação que cria ou remove o `Ingresso`, com o evento travado
+(`select_for_update`). Por isso duas compras simultâneas nunca passam da capacidade.
+
+
+### Migração da Entrega 1 para a Entrega 2
+Na Entrega 1, `Evento.local` era texto. As migrations `0002` a `0004` convertem **sem perder dados**: cada texto de local
+vira um registro de `Local` (cidade `Não informada`, capacidade máxima igual à maior capacidade dos eventos daquele local)
+e os eventos passam a apontar para ele. A migration é reversível. Funciona também em um MySQL vazio.
