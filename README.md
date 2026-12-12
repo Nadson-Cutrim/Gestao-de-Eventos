@@ -80,7 +80,9 @@ O root existe apenas dentro do container (healthcheck e criação inicial).
 4. Diagrama: clique com o direito em `desafio_db` → **View Diagram**.
 
 
+### Tabelas no DBeaver
 ![Tabelas no DBeaver](docs/dbeaver-tabelas.png)
+### Diagrama no DBeaver
 ![Diagrama no DBeaver](docs/dbeaver-diagrama.png)
 
 
