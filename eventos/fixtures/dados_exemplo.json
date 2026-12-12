@@ -1,0 +1,292 @@
+[
+  {
+    "model": "eventos.local",
+    "pk": 1,
+    "fields": {
+      "nome": "Estádio Castelão",
+      "endereco": "Av. Alberto Craveiro, 2901",
+      "cidade": "Fortaleza",
+      "capacidade_maxima": 60000
+    }
+  },
+  {
+    "model": "eventos.local",
+    "pk": 2,
+    "fields": {
+      "nome": "Centro de Eventos do Ceará",
+      "endereco": "Av. Washington Soares, 999",
+      "cidade": "Fortaleza",
+      "capacidade_maxima": 15000
+    }
+  },
+  {
+    "model": "eventos.local",
+    "pk": 3,
+    "fields": {
+      "nome": "Marco Zero",
+      "endereco": "Praça do Marco Zero, s/n",
+      "cidade": "Recife",
+      "capacidade_maxima": 20000
+    }
+  },
+  {
+    "model": "eventos.local",
+    "pk": 4,
+    "fields": {
+      "nome": "Teatro Arthur Azevedo",
+      "endereco": "Rua do Sol, 180 - Centro",
+      "cidade": "São Luís",
+      "capacidade_maxima": 900
+    }
+  },
+  {
+    "model": "eventos.participante",
+    "pk": 1,
+    "fields": {
+      "nome": "Maria Silva",
+      "email": "maria@exemplo.com",
+      "cpf": "12345678901",
+      "telefone": "85999990000"
+    }
+  },
+  {
+    "model": "eventos.participante",
+    "pk": 2,
+    "fields": {
+      "nome": "João Pereira",
+      "email": "joao@exemplo.com",
+      "cpf": "98765432100",
+      "telefone": "85988887777"
+    }
+  },
+  {
+    "model": "eventos.participante",
+    "pk": 3,
+    "fields": {
+      "nome": "Ana Souza",
+      "email": "ana@exemplo.com",
+      "cpf": null,
+      "telefone": "81977776666"
+    }
+  },
+  {
+    "model": "eventos.participante",
+    "pk": 4,
+    "fields": {
+      "nome": "Carlos Mendes",
+      "email": "carlos.mendes@exemplo.com",
+      "cpf": "45678912300",
+      "telefone": "98991112233"
+    }
+  },
+  {
+    "model": "eventos.participante",
+    "pk": 5,
+    "fields": {
+      "nome": "Beatriz Lima",
+      "email": "beatriz.lima@exemplo.com",
+      "cpf": null,
+      "telefone": "85992223344"
+    }
+  },
+  {
+    "model": "eventos.evento",
+    "pk": 1,
+    "fields": {
+      "nome": "Festival de Jazz",
+      "local": 1,
+      "data_evento": "2027-03-20T23:00:00Z",
+      "capacidade": 500,
+      "ingressos_vendidos": 4,
+      "preco_ingresso": "120.00",
+      "status": "aberto",
+      "criado_em": "2026-12-08T23:11:07.128Z"
+    }
+  },
+  {
+    "model": "eventos.evento",
+    "pk": 2,
+    "fields": {
+      "nome": "Feira de Tecnologia",
+      "local": 2,
+      "data_evento": "2027-05-10T12:00:00Z",
+      "capacidade": 3,
+      "ingressos_vendidos": 2,
+      "preco_ingresso": "50.00",
+      "status": "aberto",
+      "criado_em": "2026-12-08T23:11:07.130Z"
+    }
+  },
+  {
+    "model": "eventos.evento",
+    "pk": 3,
+    "fields": {
+      "nome": "Carnaval Fora de Época",
+      "local": 3,
+      "data_evento": "2027-07-03T22:00:00Z",
+      "capacidade": 1000,
+      "ingressos_vendidos": 0,
+      "preco_ingresso": "80.00",
+      "status": "planejado",
+      "criado_em": "2026-12-08T23:11:07.131Z"
+    }
+  },
+  {
+    "model": "eventos.evento",
+    "pk": 4,
+    "fields": {
+      "nome": "Mostra de Cinema Independente",
+      "local": 4,
+      "data_evento": "2027-04-15T21:00:00Z",
+      "capacidade": 1,
+      "ingressos_vendidos": 1,
+      "preco_ingresso": "35.00",
+      "status": "aberto",
+      "criado_em": "2026-12-10T14:20:00.000Z"
+    }
+  },
+  {
+    "model": "eventos.evento",
+    "pk": 5,
+    "fields": {
+      "nome": "Workshop de Música Popular",
+      "local": 4,
+      "data_evento": "2027-06-05T18:00:00Z",
+      "capacidade": 120,
+      "ingressos_vendidos": 1,
+      "preco_ingresso": "40.00",
+      "status": "cancelado",
+      "criado_em": "2026-12-11T10:00:00.000Z"
+    }
+  },
+  {
+    "model": "eventos.ingresso",
+    "pk": 1,
+    "fields": {
+      "codigo": "ING-299CFFCFA931",
+      "tipo": "vip",
+      "valor_pago": "120.00",
+      "usado": false,
+      "data_compra": "2026-12-08T23:11:07.134Z",
+      "evento": 1,
+      "participante": 1
+    }
+  },
+  {
+    "model": "eventos.ingresso",
+    "pk": 2,
+    "fields": {
+      "codigo": "ING-F12C9C8E02C1",
+      "tipo": "vip",
+      "valor_pago": "120.00",
+      "usado": false,
+      "data_compra": "2026-12-08T23:11:07.134Z",
+      "evento": 1,
+      "participante": 1
+    }
+  },
+  {
+    "model": "eventos.ingresso",
+    "pk": 3,
+    "fields": {
+      "codigo": "ING-B068DBA6316F",
+      "tipo": "pista",
+      "valor_pago": "120.00",
+      "usado": false,
+      "data_compra": "2026-12-08T23:11:07.139Z",
+      "evento": 1,
+      "participante": 2
+    }
+  },
+  {
+    "model": "eventos.ingresso",
+    "pk": 4,
+    "fields": {
+      "codigo": "ING-A6FAAB94F5C4",
+      "tipo": "meia",
+      "valor_pago": "60.00",
+      "usado": false,
+      "data_compra": "2026-12-08T23:11:07.142Z",
+      "evento": 1,
+      "participante": 3
+    }
+  },
+  {
+    "model": "eventos.ingresso",
+    "pk": 5,
+    "fields": {
+      "codigo": "ING-9EC29B97B951",
+      "tipo": "pista",
+      "valor_pago": "50.00",
+      "usado": false,
+      "data_compra": "2026-12-08T23:11:07.145Z",
+      "evento": 2,
+      "participante": 1
+    }
+  },
+  {
+    "model": "eventos.ingresso",
+    "pk": 6,
+    "fields": {
+      "codigo": "ING-EC36CD5EC6BE",
+      "tipo": "pista",
+      "valor_pago": "50.00",
+      "usado": false,
+      "data_compra": "2026-12-08T23:11:07.145Z",
+      "evento": 2,
+      "participante": 1
+    }
+  },
+  {
+    "model": "eventos.ingresso",
+    "pk": 7,
+    "fields": {
+      "codigo": "ING-77A19C04E210",
+      "tipo": "meia",
+      "valor_pago": "17.50",
+      "usado": true,
+      "data_compra": "2026-12-10T15:05:00.000Z",
+      "evento": 4,
+      "participante": 4
+    }
+  },
+  {
+    "model": "eventos.ingresso",
+    "pk": 8,
+    "fields": {
+      "codigo": "ING-88B24D19F321",
+      "tipo": "pista",
+      "valor_pago": "40.00",
+      "usado": false,
+      "data_compra": "2026-12-11T10:15:00.000Z",
+      "evento": 5,
+      "participante": 5
+    }
+  },
+  {
+    "model": "eventos.ingresso",
+    "pk": 9,
+    "fields": {
+      "codigo": "ING-99C35E2A0432",
+      "tipo": "vip",
+      "valor_pago": "120.00",
+      "usado": true,
+      "data_compra": "2026-12-11T16:40:00.000Z",
+      "evento": 1,
+      "participante": 4
+    }
+  },
+  {
+    "model": "eventos.ingresso",
+    "pk": 10,
+    "fields": {
+      "codigo": "ING-10D46F3B1543",
+      "tipo": "meia",
+      "valor_pago": "25.00",
+      "usado": false,
+      "data_compra": "2026-12-11T18:10:00.000Z",
+      "evento": 2,
+      "participante": 5
+    }
+  }
+]
